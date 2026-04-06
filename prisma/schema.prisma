@@ -1,0 +1,34 @@
+// prisma/schema.prisma
+// Run: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Image {
+  id         String   @id @default(uuid())
+  s3Key      String   @unique
+  folder     String
+  mimeType   String   @default("image/webp")
+  sizeBytes  Int?
+  width      Int?
+  height     Int?
+  alt        String?
+  uploadedBy String?
+
+  // Polymorphic — link to any entity
+  entityId   String?
+  entityType String?  // "Product" | "User" | "BlogPost" etc.
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([entityId, entityType])
+  @@index([uploadedBy])
+  @@map("images")
+}
